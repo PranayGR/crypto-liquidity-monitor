@@ -1,0 +1,13 @@
+# The five major pairs this project monitors.
+# `symbol` is the Binance pair name; stream names use it in lowercase (btcusdt).
+coins:
+  - symbol: BTCUSDT
+    name: Bitcoin
+  - symbol: ETHUSDT
+    name: Ethereum
+  - symbol: SOLUSDT
+    name: Solana
+  - symbol: BNBUSDT
+    name: BNB
+  - symbol: XRPUSDT
+    name: XRP

@@ -1,0 +1,10 @@
+# Pipeline settings. Secrets go in .env, never here.
+binance:
+  # Public WebSocket endpoint (no login needed for market data).
+  ws_base_url: wss://stream.binance.com:9443
+  # Partial book depth stream: top N price levels per side.
+  depth_levels: 20
+  # One snapshot every 1000 ms.
+  snapshot_interval_ms: 1000
+  # Coin the Phase 1 connector listens to first.
+  phase1_symbol: BTCUSDT
