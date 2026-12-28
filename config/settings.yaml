@@ -8,3 +8,14 @@ binance:
   snapshot_interval_ms: 1000
   # Coin the Phase 1 connector listens to first.
   phase1_symbol: BTCUSDT
+
+kafka:
+  # Host and port of the broker started by docker-compose.yml.
+  bootstrap_servers: localhost:9092
+  # One topic per coin, named <topic_prefix>.<coin in lowercase>: orderbook.btcusdt
+  topic_prefix: orderbook
+  # One broker on this laptop: one partition (single ordered log) and one copy.
+  num_partitions: 1
+  replication_factor: 1
+  # Keep snapshots in Kafka for 3 days (259200000 ms) as a buffer for the lakehouse.
+  retention_ms: 259200000

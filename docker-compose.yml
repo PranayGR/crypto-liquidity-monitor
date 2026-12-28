@@ -1,0 +1,48 @@
+# Local stack for the Real-Time Crypto Liquidity Risk Monitor.
+# Only start what the current phase needs, e.g. Phase 2:  docker compose up -d kafka
+name: crypto-liquidity-monitor
+
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    container_name: clm-kafka
+    restart: unless-stopped
+    ports:
+      # Host-only mapping: the Phase 2 producer runs on Windows and connects to localhost:9092.
+      - "127.0.0.1:9092:9092"
+    environment:
+      # KRaft: this one container is both broker and controller, so no ZooKeeper.
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      # Listeners: clients enter on 9092; the controller talks to itself on 9093 (internal only).
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      # Single broker: there is only one copy of every internal topic.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+      # Topics are created only by our setup script, never on the fly.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      # Store Kafka's data in the mounted volume instead of the image's default /tmp path.
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # Kafka is a Java process; keep its heap small on this 16 GB laptop.
+      KAFKA_HEAP_OPTS: -Xmx512m -Xms512m
+    mem_limit: 1g
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-cluster.sh api-versions --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      # The CLI starts a JVM (~10 s), so give it plenty of room.
+      interval: 30s
+      timeout: 20s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  kafka_data:
